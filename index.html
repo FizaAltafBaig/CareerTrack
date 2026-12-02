@@ -357,7 +357,175 @@ render();
     }
   });
 })();
- </script>
+   </script>
+  <!-- Career Track: Sir Zafar Iqbal AI Engineer Track -->
+<section id="zafar-iqbal-ai-track" class="ct-ai-section">
+  <div class="ct-ai-header">
+    <span class="ct-ai-badge">Featured AI Track • Tribute &amp; Learning Path</span>
+    <h2>AI Engineer Roadmap — Zafar Iqbal (@ZafarIqbal_IT_Trainer)</h2>
+    <p>
+      Structured from beginner Python through Deep Learning so learners can watch step by step,
+      check off completed modules, and move into quizzes, interview prep, and portfolio building.
+    </p>
+  </div>
+
+  <div id="zafar-modules-grid" class="ct-modules-grid"></div>
+</section>
+
+<style>
+  .ct-ai-section {
+    max-width: 1040px;
+    margin: 32px auto;
+    padding: 24px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .ct-ai-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #3730a3;
+    margin-bottom: 10px;
+  }
+  .ct-ai-header h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+  }
+  .ct-ai-header p {
+    margin: 0 0 20px;
+    line-height: 1.5;
+    opacity: 0.9;
+  }
+  .ct-modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+  }
+  .ct-module-card {
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ct-module-meta {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+  .ct-module-card h3 {
+    margin: 4px 0 6px;
+    font-size: 18px;
+  }
+  .ct-module-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .ct-module-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .ct-watch-btn {
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .ct-done-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  // Replace the url values below with the exact YouTube playlist links from @ZafarIqbal_IT_Trainer
+  const zafarAiModules = [
+    {
+      id: "m1-python",
+      moduleLabel: "Track 2 • Module 1",
+      title: "Python for beginners",
+      videoCount: "31 videos",
+      focus: "Core syntax, variables, loops, functions, and problem-solving basics.",
+      url: "https://www.youtube.com/@ZafarIqbal_IT_Trainer/playlists"
+    },
+    {
+      id: "m2-numpy-pandas",
+      moduleLabel: "Track 2 • Module 2",
+      title: "Numpy and Pandas",
+      videoCount: "17 videos",
+      focus: "Array operations, data cleaning, filtering, and tabular analysis.",
+      url: "https://www.youtube.com/@ZafarIqbal_IT_Trainer/playlists"
+    },
+    {
+      id: "m3-ml",
+      moduleLabel: "Track 2 • Module 3",
+      title: "Machine Learning",
+      videoCount: "7 videos",
+      focus: "Supervised/unsupervised workflows, model training, and evaluation.",
+      url: "https://www.youtube.com/@ZafarIqbal_IT_Trainer/playlists"
+    },
+    {
+      id: "m4-dl",
+      moduleLabel: "Track 2 • Module 4",
+      title: "Deep Learning",
+      videoCount: "10 videos",
+      focus: "Artificial Neural Networks (ANN) and deeper AI architectures.",
+      url: "https://www.youtube.com/@ZafarIqbal_IT_Trainer/playlists"
+    }
+  ];
+
+  const STORAGE_KEY = "careertrack_zafar_ai_progress_v1";
+  const savedProgress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  const gridEl = document.getElementById("zafar-modules-grid");
+
+  function renderModules() {
+    gridEl.innerHTML = "";
+    zafarAiModules.forEach((mod) => {
+      const checked = Boolean(savedProgress[mod.id]);
+      const card = document.createElement("article");
+      card.className = "ct-module-card";
+      card.innerHTML = `
+        <div>
+          <div class="ct-module-meta">${mod.moduleLabel} • ${mod.videoCount}</div>
+          <h3>${mod.title}</h3>
+          <p>${mod.focus}</p>
+        </div>
+        <div class="ct-module-actions">
+          <a class="ct-watch-btn" href="${mod.url}" target="_blank" rel="noopener noreferrer">Open Playlist</a>
+          <label class="ct-done-label">
+            <input type="checkbox" data-id="${mod.id}" ${checked ? "checked" : ""} />
+            Completed
+          </label>
+        </div>
+      `;
+      gridEl.appendChild(card);
+    });
+
+    gridEl.querySelectorAll('input[type="checkbox"]').forEach((box) => {
+      box.addEventListener("change", (e) => {
+        const id = e.target.getAttribute("data-id");
+        savedProgress[id] = e.target.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProgress));
+      });
+    });
+  }
+
+  renderModules();
+</script>
  <footer class="mt-10 border-t border-white/10 py-6 px-4 text-center text-xs text-slate-400">
   <p class="font-semibold text-white">CareerTrack SaaS — Academies &amp; Bootcamps</p>
   <p class="mt-1">
