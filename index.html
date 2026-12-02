@@ -570,21 +570,105 @@ render();
 
   renderModules();
 </script>
- <!-- Real-Life Portfolio Projects Section -->
-<section id="real-life-projects" style="max-width:1040px;margin:28px auto;padding:22px;border-radius:18px;background:radial-gradient(circle at top right,rgba(16,185,129,0.14),transparent 45%),rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);color:#f8fafc;">
-  <div style="display:inline-block;font-size:11px;font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);margin-bottom:10px;">
-    Real-World Portfolio Track
-  </div>
-  <h2 style="margin:0 0 6px;font-size:21px;font-weight:700;color:#ffffff;">Real-Life Guided Projects</h2>
-  <p style="margin:0 0 18px;font-size:13px;color:#cbd5e1;">Build practical, market-ready projects for your GitHub portfolio and track your progress.</p>
-  <div id="rl-projects-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;"></div>
+ <section id="real-life-projects" class="ct-rl-section">
+  <span class="ct-rl-badge">Real-World Portfolio Track</span>
+  <h2>Real-Life Guided Projects</h2>
+  <p>Build practical, market-ready projects for your GitHub portfolio and track your progress.</p>
+  <div id="rl-projects-grid" class="ct-rl-grid"></div>
 </section>
 
+<style>
+  .ct-rl-section {
+    max-width: 1040px;
+    margin: 28px 24px 28px 260px;
+    padding: 22px;
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #f8fafc;
+  }
+  .ct-rl-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    margin-bottom: 10px;
+  }
+  .ct-rl-section h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .ct-rl-section > p {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .ct-rl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .ct-rl-card {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ct-rl-card h3 {
+    margin: 4px 0 8px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .ct-rl-card ul {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+  .ct-rl-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .ct-rl-btn {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+  }
+  .ct-rl-btn.active {
+    border-color: #3b82f6;
+    background: #2563eb;
+  }
+  @media (max-width: 768px) {
+    .ct-rl-section {
+      margin: 20px 12px;
+    }
+  }
+</style>
+
 <script>
-(function() {
-  const realLifeProjects = [
+(function () {
+  var projects = [
     {
-      id: "rl-academy-predictor",
+      id: "rl-1",
       title: "Academy Fee & Attendance Predictor (Pandas + Scikit-Learn)",
       level: "Intermediate • ML",
       steps: [
@@ -594,7 +678,7 @@ render();
       ]
     },
     {
-      id: "rl-cold-call-crm",
+      id: "rl-2",
       title: "Real-Time Cold-Call & Lead Scoring Mini-CRM (SQLite + Python/JS)",
       level: "Beginner • Full-Stack",
       steps: [
@@ -604,7 +688,7 @@ render();
       ]
     },
     {
-      id: "rl-pk-ecommerce",
+      id: "rl-3",
       title: "Pakistani E-Commerce Price & Review Analyzer (Python + NLP)",
       level: "Intermediate • Data Science",
       steps: [
@@ -614,7 +698,7 @@ render();
       ]
     },
     {
-      id: "rl-ats-matcher",
+      id: "rl-4",
       title: "Resume-to-Job Role Matcher & ATS Scorer (NLP + Embeddings)",
       level: "Intermediate • AI/NLP",
       steps: [
@@ -624,7 +708,7 @@ render();
       ]
     },
     {
-      id: "rl-lab-simplifier",
+      id: "rl-5",
       title: "Medical / Lab Report Simplifier Assistant (RAG + Guardrails)",
       level: "Advanced • GenAI",
       steps: [
@@ -634,7 +718,7 @@ render();
       ]
     },
     {
-      id: "rl-solar-forecaster",
+      id: "rl-6",
       title: "Smart Electricity & Solar Load Forecaster (Time Series + Regression)",
       level: "Intermediate • ML",
       steps: [
@@ -645,47 +729,58 @@ render();
     }
   ];
 
-  const grid = document.getElementById("rl-projects-grid");
+  var grid = document.getElementById("rl-projects-grid");
   if (!grid) return;
 
-  const saved = JSON.parse(localStorage.getItem("ct_rl_projects") || "{}");
-
-  function render() {
-    grid.innerHTML = realLifeProjects.map(p => {
-      const status = saved[p.id] || "Not started";
-      return `
-        <div class="ct-module-card" style="background:linear-gradient(160deg,rgba(30,41,59,0.85),rgba(15,23,42,0.92));border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-          <div>
-            <span style="font-size:11px;font-weight:600;color:#6ee7b7;">${p.level}</span>
-            <h3 style="margin:4px 0 8px;font-size:15.5px;font-weight:700;color:#ffffff;">${p.title}</h3>
-            <ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.55;color:#cbd5e1;">
-              ${p.steps.map(s => <li>${s}</li>).join("")}
-            </ul>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-            ${["Not started", "In progress", "Completed"].map(st => `
-              <button type="button" data-pid="${p.id}" data-status="${st}"
-                style="padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid ${status === st ? "#3b82f6" : "rgba(255,255,255,0.15)"};background:${status === st ? "#2563eb" : "rgba(255,255,255,0.06)"};color:#ffffff;">
-                ${st}
-              </button>
-            `).join("")}
-          </div>
-        </div>
-      `;
-    }).join("");
+  var saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem("ct_rl_projects") || "{}");
+  } catch (err) {
+    saved = {};
   }
 
-  grid.addEventListener("click", function(e) {
-    const btn = e.target.closest("button[data-pid]");
+  function paint() {
+    var html = "";
+    for (var i = 0; i < projects.length; i++) {
+      var p = projects[i];
+      var current = saved[p.id] || "Not started";
+      var buttons = "";
+      var statuses = ["Not started", "In progress", "Completed"];
+      for (var j = 0; j < statuses.length; j++) {
+        var st = statuses[j];
+        var cls = current === st ? "ct-rl-btn active" : "ct-rl-btn";
+        buttons += '<button type="button" class="' + cls + '" data-id="' + p.id + '" data-st="' + st + '">' + st + "</button>";
+      }
+      var listItems = "";
+      for (var k = 0; k < p.steps.length; k++) {
+        listItems += "<li>" + p.steps[k] + "</li>";
+      }
+      html +=
+        '<div class="ct-rl-card">' +
+          "<div>" +
+            '<span style="font-size:11px;font-weight:600;color:#6ee7b7;">' + p.level + "</span>" +
+            "<h3>" + p.title + "</h3>" +
+            "<ul>" + listItems + "</ul>" +
+          "</div>" +
+          '<div class="ct-rl-actions">' + buttons + "</div>" +
+        "</div>";
+    }
+    grid.innerHTML = html;
+  }
+
+  grid.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-id]");
     if (!btn) return;
-    saved[btn.dataset.pid] = btn.dataset.status;
-    localStorage.setItem("ct_rl_projects", JSON.stringify(saved));
-    render();
+    saved[btn.getAttribute("data-id")] = btn.getAttribute("data-st");
+    try {
+      localStorage.setItem("ct_rl_projects", JSON.stringify(saved));
+    } catch (err) {}
+    paint();
   });
 
-  render();
+  paint();
 })();
-</script> 
+</script>
  <footer class="mt-10 border-t border-white/10 py-6 px-4 text-center text-xs text-slate-400">
   <p class="font-semibold text-white">CareerTrack SaaS — Academies &amp; Bootcamps</p>
   <p class="mt-1">
