@@ -570,6 +570,122 @@ render();
 
   renderModules();
 </script>
+ <!-- Real-Life Portfolio Projects Section -->
+<section id="real-life-projects" style="max-width:1040px;margin:28px auto;padding:22px;border-radius:18px;background:radial-gradient(circle at top right,rgba(16,185,129,0.14),transparent 45%),rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.22);color:#f8fafc;">
+  <div style="display:inline-block;font-size:11px;font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);margin-bottom:10px;">
+    Real-World Portfolio Track
+  </div>
+  <h2 style="margin:0 0 6px;font-size:21px;font-weight:700;color:#ffffff;">Real-Life Guided Projects</h2>
+  <p style="margin:0 0 18px;font-size:13px;color:#cbd5e1;">Build practical, market-ready projects for your GitHub portfolio and track your progress.</p>
+  <div id="rl-projects-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;"></div>
+</section>
+
+<script>
+(function() {
+  const realLifeProjects = [
+    {
+      id: "rl-academy-predictor",
+      title: "Academy Fee & Attendance Predictor (Pandas + Scikit-Learn)",
+      level: "Intermediate • ML",
+      steps: [
+        "1. Clean monthly student attendance and fee-payment records",
+        "2. Train a classification model to flag dropout risk early",
+        "3. Build a simple dashboard showing high-risk batches"
+      ]
+    },
+    {
+      id: "rl-cold-call-crm",
+      title: "Real-Time Cold-Call & Lead Scoring Mini-CRM (SQLite + Python/JS)",
+      level: "Beginner • Full-Stack",
+      steps: [
+        "1. Design a leads table with status, follow-up date, and call notes",
+        "2. Write queries/filters for overdue follow-ups and conversion rates",
+        "3. Deploy a clean mobile-friendly call tracker with CSV export"
+      ]
+    },
+    {
+      id: "rl-pk-ecommerce",
+      title: "Pakistani E-Commerce Price & Review Analyzer (Python + NLP)",
+      level: "Intermediate • Data Science",
+      steps: [
+        "1. Collect product pricing and customer review text from public listings",
+        "2. Run sentiment analysis and price comparison across sellers",
+        "3. Publish an interactive visual report on GitHub"
+      ]
+    },
+    {
+      id: "rl-ats-matcher",
+      title: "Resume-to-Job Role Matcher & ATS Scorer (NLP + Embeddings)",
+      level: "Intermediate • AI/NLP",
+      steps: [
+        "1. Extract skills and keywords from a PDF resume and job description",
+        "2. Compute similarity scores and list missing technical skills",
+        "3. Generate actionable bullet-point improvements"
+      ]
+    },
+    {
+      id: "rl-lab-simplifier",
+      title: "Medical / Lab Report Simplifier Assistant (RAG + Guardrails)",
+      level: "Advanced • GenAI",
+      steps: [
+        "1. Parse structured lab values and reference ranges safely",
+        "2. Generate plain-language explanations with disclaimer guardrails",
+        "3. Add citation links to verified medical reference notes"
+      ]
+    },
+    {
+      id: "rl-solar-forecaster",
+      title: "Smart Electricity & Solar Load Forecaster (Time Series + Regression)",
+      level: "Intermediate • ML",
+      steps: [
+        "1. Prepare hourly/daily consumption and weather features",
+        "2. Train a regression/forecasting model to predict peak load",
+        "3. Visualize cost-saving schedules in a clean web app"
+      ]
+    }
+  ];
+
+  const grid = document.getElementById("rl-projects-grid");
+  if (!grid) return;
+
+  const saved = JSON.parse(localStorage.getItem("ct_rl_projects") || "{}");
+
+  function render() {
+    grid.innerHTML = realLifeProjects.map(p => {
+      const status = saved[p.id] || "Not started";
+      return `
+        <div class="ct-module-card" style="background:linear-gradient(160deg,rgba(30,41,59,0.85),rgba(15,23,42,0.92));border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <span style="font-size:11px;font-weight:600;color:#6ee7b7;">${p.level}</span>
+            <h3 style="margin:4px 0 8px;font-size:15.5px;font-weight:700;color:#ffffff;">${p.title}</h3>
+            <ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.55;color:#cbd5e1;">
+              ${p.steps.map(s => <li>${s}</li>).join("")}
+            </ul>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            ${["Not started", "In progress", "Completed"].map(st => `
+              <button type="button" data-pid="${p.id}" data-status="${st}"
+                style="padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid ${status === st ? "#3b82f6" : "rgba(255,255,255,0.15)"};background:${status === st ? "#2563eb" : "rgba(255,255,255,0.06)"};color:#ffffff;">
+                ${st}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  grid.addEventListener("click", function(e) {
+    const btn = e.target.closest("button[data-pid]");
+    if (!btn) return;
+    saved[btn.dataset.pid] = btn.dataset.status;
+    localStorage.setItem("ct_rl_projects", JSON.stringify(saved));
+    render();
+  });
+
+  render();
+})();
+</script> 
  <footer class="mt-10 border-t border-white/10 py-6 px-4 text-center text-xs text-slate-400">
   <p class="font-semibold text-white">CareerTrack SaaS — Academies &amp; Bootcamps</p>
   <p class="mt-1">
