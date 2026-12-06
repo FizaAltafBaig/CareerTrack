@@ -236,6 +236,29 @@ input:focus-visible+.sw{outline:2px solid var(--cy);outline-offset:2px}
 
 @media(max-width:480px){.ht{display:none}}
 
+/* ---------- account chip + sign-in modal + admin (Supabase) ---------- */
+.acct{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.acct .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:'Sora',sans-serif;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--cy),var(--vi));box-shadow:0 6px 16px -6px var(--vi)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+#authM{position:fixed;inset:0;z-index:60}
+#authM.hidden{display:none}
+.amodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);max-height:92vh;overflow-y:auto;padding:26px 24px 22px;border-radius:22px;background:linear-gradient(180deg,#15132f,#0a0a17);border:1px solid var(--line);box-shadow:0 30px 80px -20px rgba(0,0,0,.9);animation:fade .35s ease}
+.amodal,.amodal *{box-sizing:border-box}
+.amodal::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--cy),var(--ma))}
+.amodal h3{margin:0 0 6px;font-size:1.35rem;font-weight:800}
+.amodal .x{position:absolute;right:14px;top:10px;font-size:28px;line-height:1;background:none;border:0;cursor:pointer;color:var(--mut)}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+.amsg{font-size:13px;line-height:1.5;margin-top:14px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.amsg.err{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.14)}
+.amsg.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.14)}
+.rank{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rank:last-child{border-bottom:0}
+.rank .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.08)}
+.atable{width:100%;border-collapse:collapse;font-size:13px}
+.atable th{text-align:left;font-size:11px;color:var(--mut);font-weight:700;padding:0 10px 8px 0}
+.atable td{padding:9px 10px 9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:767px){.acct .who{display:none}.atable .hide-sm{display:none}}
+
 /* ---------- reduced motion: calm, instant, still colourful ---------- */
 @media (prefers-reduced-motion: reduce){
  html{scroll-behavior:auto}
@@ -265,6 +288,7 @@ input:focus-visible+.sw{outline:2px solid var(--cy);outline-offset:2px}
    <div class="hb"><span class="logo sm" aria-hidden="true"><i class="fas fa-route"></i></span><span class="ht">CareerTrack</span></div>
    <div id="topMeter"></div>
    <div style="flex:1;min-width:0"><div class="mut" style="font-size:11px">Target role readiness</div><select id="roleSel" style="margin-top:4px" aria-label="Target role"></select></div>
+   <div id="acct" class="acct"></div>
   </header>
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
@@ -278,8 +302,11 @@ input:focus-visible+.sw{outline:2px solid var(--cy);outline-offset:2px}
  </div>
 </div>
 <div id="drawer" class="hidden"></div>
+<div id="authM" class="hidden"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- Supabase client (if this CDN fails to load, the app simply stays in local mode) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cs=q=>'https://www.coursera.org/search?query='+encodeURIComponent(q),ed=q=>'https://www.edx.org/search?q='+encodeURIComponent(q),kg=q=>'https://www.kaggle.com/datasets?search='+encodeURIComponent(q),yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
@@ -689,11 +716,24 @@ projects(){const Lb={none:'Not started',prog:'In progress',done:'Completed'};
  +`<div class="g2">${P.map((p,i)=>{const st=S.proj[p[0]]||'none';return`<div class="glass tilt" data-s="${st}" style="${acc(i)};padding:20px">${st==='done'?'<i class="fas fa-circle-check tick"></i>':''}<h4 style="margin:0 0 14px;font-size:15.5px;font-weight:700;line-height:1.35;padding-right:22px">${esc(p[1])}</h4><ol class="steps">${p[2].map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol><div class="flex gap-2 flex-wrap" style="margin-top:16px">${['none','prog','done'].map((k,j)=>`<button class="chip s${j} ${st===k?'on':''}" onclick="S.proj['${p[0]}']='${k}';save();render()">${Lb[k]}</button>`).join('')}</div></div>`}).join('')}</div>`
  +rlSection()},
 port(){const sk=unlocked(),dn=C.filter(c=>pct(c)===100),pj=P.filter(p=>S.proj[p[0]]==='done').map(p=>p[1]),rj=RL.filter(p=>RLP[p.id]==='Completed').map(p=>p.title);
- return head('Portfolio Generator','Verified skills, projects and certificates, ready for LinkedIn.')+`<div class="glass gb rise" style="${acc(1)};padding:20px;margin-bottom:16px;display:flex;align-items:center;gap:16px"><div class="ctile" style="width:58px;height:58px;border-radius:50%;font-size:22px;font-weight:800;font-family:'Sora',sans-serif">${esc((S.name[0]||'?').toUpperCase())}</div><div style="flex:1;min-width:0"><input value="${esc(S.name)}" onchange="S.name=this.value.trim()||'Your Name';save();render()" aria-label="Your name"><div class="text-sm mut" style="margin-top:6px">${esc(role(S.role)[1])} | ${ready(role(S.role))}% job ready</div></div></div>
+ return head('Portfolio Generator','Verified skills, projects and certificates, ready for LinkedIn.')+`<div class="glass gb rise" style="${acc(1)};padding:20px;margin-bottom:16px;display:flex;align-items:center;gap:16px"><div class="ctile" style="width:58px;height:58px;border-radius:50%;font-size:22px;font-weight:800;font-family:'Sora',sans-serif">${esc((S.name[0]||'?').toUpperCase())}</div><div style="flex:1;min-width:0"><input value="${esc(S.name)}" onchange="S.name=this.value.trim()||'Your Name';save();render();cSaveProfile()" aria-label="Your name"><div class="text-sm mut" style="margin-top:6px">${esc(role(S.role)[1])} | ${ready(role(S.role))}% job ready</div></div></div>
  <div class="gz" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"><div class="glass tilt" style="${acc(2)};padding:20px"><div style="font-weight:800;margin-bottom:12px"><i class="fas fa-shield-halved t-ok" style="margin-right:8px"></i>Verified skills</div>${sk.length?sk.map(s=>`<span class="sk v">${s}</span>`).join(''):'<p class="text-sm mut" style="margin:0">No verified skills yet.</p>'}</div>
  <div class="glass tilt" style="${acc(0)};padding:20px"><div style="font-weight:800;margin-bottom:12px"><i class="fas fa-diagram-project t-cy" style="margin-right:8px"></i>Projects</div>${pj.length+rj.length?pj.map(t=>`<div class="text-sm" style="padding:4px 0"><i class="fas fa-circle-check t-ok" style="margin-right:8px"></i>${esc(t)}</div>`).join('')+rj.map(t=>`<div class="text-sm" style="padding:4px 0"><i class="fas fa-circle-check t-ok" style="margin-right:8px"></i>${esc(t)} <span class="tag l1" style="margin-left:4px">Real-life</span></div>`).join(''):'<p class="text-sm mut" style="margin:0">No completed projects yet.</p>'}</div>
  <div class="glass tilt" style="${acc(3)};padding:20px"><div style="font-weight:800;margin-bottom:12px"><i class="fas fa-award t-warn" style="margin-right:8px"></i>Certificates</div>${dn.length?dn.map(c=>`<div class="text-sm" style="padding:4px 0"><i class="fas fa-award t-warn" style="margin-right:8px"></i>${esc(c.n)}</div>`).join(''):'<p class="text-sm mut" style="margin:0">Finish a course at 100% to earn a certificate.</p>'}</div></div>
- <button class="btn" style="margin-top:20px" onclick="copyLI()"><i class="fab fa-linkedin mr-1"></i>Copy LinkedIn About</button>`}
+ <button class="btn" style="margin-top:20px" onclick="copyLI()"><i class="fab fa-linkedin mr-1"></i>Copy LinkedIn About</button>`},
+admin(){const H=head('Admin Insights','Private: live sign-ups and progress from Supabase. Only your admin account can see this.');
+ if(!isAdmin)return H+`<div class="glass" style="padding:22px"><p class="mut" style="margin:0"><i class="fas fa-lock" style="margin-right:8px"></i>This page is only available to the CareerTrack admin account.</p></div>`;
+ if(!AI.data&&!AI.err&&!AI.loading)loadInsights();
+ if(AI.err)return H+`<div class="glass" style="padding:22px"><p class="t-bad" style="margin:0 0 12px">Could not load insights: ${esc(AI.err)}</p><button class="btn sm" onclick="AI.err=null;render()">Try again</button></div>`;
+ if(!AI.data)return H+`<div class="glass" style="padding:22px"><p class="mut" style="margin:0"><i class="fas fa-spinner fa-spin" style="margin-right:8px"></i>Loading live data from Supabase...</p></div>`;
+ const d=AI.data,roles=d.top_roles||[],mods=d.top_modules||[],rec=d.recent_signups||[],tot=Math.max(1,d.total_students),mx=Math.max(1,...mods.map(m=>m.completions));
+ const T=[['Enrolled students',d.total_students,'','fa-user-graduate'],['New this week',d.new_last_7_days,'','fa-user-plus'],['Active learners',d.active_learners,'','fa-person-running'],['Modules completed',d.total_completions,'','fa-circle-check']];
+ const dt=s=>{try{return new Date(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return''}};
+ return H+`<div class="flex flex-wrap gap-2 rise" style="margin-bottom:16px;align-items:center"><span class="pill"><i class="fas fa-clipboard-check t-cy"></i>Quiz attempts <b>${d.quiz_attempts}</b></span><span class="pill"><i class="fas fa-percent t-ok"></i>Avg quiz score <b>${d.avg_quiz_pct==null?'-':d.avg_quiz_pct+'%'}</b></span><button class="btn sec sm" style="margin-left:auto" onclick="AI.data=null;render()"><i class="fas fa-rotate mr-1"></i>Refresh</button></div>`
+ +`<div class="gs" style="margin-bottom:8px">${T.map(([a,v,s,ic],n)=>`<div class="glass tilt stat" style="${acc(n+1)}"><span class="ic"><i class="fas ${ic}"></i></span><div><div class="mut" style="font-size:12px">${a}</div><div class="v" data-count="${v}" data-suf="${s}">${v}${s}</div></div></div>`).join('')}</div>`
+ +`<div class="g2" style="margin-top:20px"><div class="glass tilt" style="${acc(1)};padding:20px"><div style="font-weight:800;margin-bottom:14px"><i class="fas fa-briefcase" style="margin-right:8px;color:var(--a)"></i>Most popular target roles</div>${roles.length?`<div style="display:grid;gap:14px">${roles.map(r=>{const p=Math.round(r.students/tot*100);return`<div><div class="flex justify-between text-sm mb-1"><span>${esc(r.role)}</span><span class="mut">${r.students} · ${p}%</span></div>${bar(p)}</div>`}).join('')}</div>`:'<p class="mut text-sm" style="margin:0">No students yet.</p>'}</div>
+  <div class="glass tilt" style="${acc(2)};padding:20px"><div style="font-weight:800;margin-bottom:6px"><i class="fas fa-trophy" style="margin-right:8px;color:var(--a)"></i>Most completed modules</div>${mods.length?mods.map((m,n)=>`<div class="rank"><span class="n">${n+1}</span><div style="min-width:0"><div class="text-sm" style="font-weight:700">${esc(m.module_name)}</div><div class="mut" style="font-size:11.5px;margin-bottom:6px">${esc(m.course_name)}</div>${bar(Math.round(m.completions/mx*100),'#34d399')}</div><b style="font-family:'Sora',sans-serif">${m.completions}</b></div>`).join(''):'<p class="mut text-sm" style="margin:8px 0 0">No completed modules yet.</p>'}</div></div>`
+ +`<div class="glass" style="padding:20px;margin-top:20px"><div style="font-weight:800;margin-bottom:12px"><i class="fas fa-user-clock t-vi" style="margin-right:8px"></i>Recent sign-ups</div>${rec.length?`<table class="atable"><thead><tr><th>Name</th><th class="hide-sm">Email</th><th>Target role</th><th>Joined</th></tr></thead><tbody>${rec.map(r=>`<tr><td>${esc(r.full_name||'-')}</td><td class="hide-sm mut">${esc(r.email||'')}</td><td>${esc(r.target_role||'Not set')}</td><td class="mut">${dt(r.created_at)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut text-sm" style="margin:0">No sign-ups yet. Share your app link!</p>'}</div>`}
 };
 
 /* ---------- motion engine ---------- */
@@ -715,9 +755,10 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('sho
 
 /* ---------- actions ---------- */
 function render(){const ds=$('dbody')?$('dbody').scrollTop:0;bi=0;mi=0;
- $('nav').innerHTML=NAV.map(([k,l,i],n)=>`<a href="#${k}" class="${page===k?'on':''}" style="${acc(n)}" title="${esc(l)}" aria-label="${esc(l)}" ${page===k?'aria-current="page"':''} onclick="go('${k}');return false"><i class="fas ${i}"></i><span>${l}</span></a>`).join('');
+ $('nav').innerHTML=navItems().map(([k,l,i],n)=>`<a href="#${k}" class="${page===k?'on':''}" style="${acc(n)}" title="${esc(l)}" aria-label="${esc(l)}" ${page===k?'aria-current="page"':''} onclick="go('${k}');return false"><i class="fas ${i}"></i><span>${l}</span></a>`).join('');
  $('roleSel').innerHTML=R.map(r=>`<option value="${r[0]}" ${r[0]===S.role?'selected':''}>${esc(r[1])}</option>`).join('');
  $('topMeter').innerHTML=meter(ready(role(S.role)),52,6,true);
+ $('acct').innerHTML=acctHTML();
  $('main').innerHTML=(V[page]||V.dash)();
  stagger();
  const d=$('drawer');d.classList.toggle('hidden',!dr);d.innerHTML=drawer();if($('dbody'))$('dbody').scrollTop=ds;
@@ -729,20 +770,153 @@ function render(){const ds=$('dbody')?$('dbody').scrollTop:0;bi=0;mi=0;
 const hashPage=()=>{const h=(location.hash||'#dash').slice(1);return V[h]?h:'dash'};
 const go=(p,anchor)=>{if(!V[p])p='dash';page=p;pend=anchor||null;ui.fresh=true;dr=null;if(location.hash!=='#'+p)location.hash=p;render();if(!anchor)scrollTo(0,0)};
 const openDr=(c,m)=>{dr={c,m,t:'vid'};ui.dfresh=true;render()},closeDr=()=>{dr=null;render()};
-function setRole(r){S.role=r;save();render()}
-function toggleDone(k){S.done[k]=!S.done[k];save();render()}
-function ans(k,j,v){if(v===''||v==null)return;S.qa[k]=S.qa[k]||[];S.qa[k][j]=v;save();render()}
+function setRole(r){S.role=r;save();render();cSaveProfile()}
+function toggleDone(k){S.done[k]=!S.done[k];save();render();cSaveModule(k,S.done[k])}
+function ans(k,j,v){if(v===''||v==null)return;S.qa[k]=S.qa[k]||[];S.qa[k][j]=v;save();render();
+ const[cid,mi]=k.split(':'),c=C.find(x=>x.id===cid),qs=c&&c.m[+mi]&&c.m[+mi][3];
+ if(qs&&qs.every((q,n)=>S.qa[k][n]!=null))cSaveQuiz(c,+mi)}   // every question answered = one quiz attempt
 function setVid(k){const v=$('vurl').value.trim();if(v&&!embed(v)){alert('Please paste a valid YouTube link.');return}S.vid[k]=v;save();render()}
-function setZ(id,v){ZP[id]=!!v;wrj(ZKEY,ZP);render();const e=document.querySelector('[data-zid="'+id+'"]');if(e)e.focus({preventScroll:true})}
+function setZ(id,v){ZP[id]=!!v;wrj(ZKEY,ZP);render();cSaveModule('z:'+id,ZP[id]);const e=document.querySelector('[data-zid="'+id+'"]');if(e)e.focus({preventScroll:true})}
 function setRL(id,st){RLP[id]=st;wrj(RKEY,RLP);render();const e=document.querySelector('[data-rl="'+id+'|'+st+'"]');if(e)e.focus({preventScroll:true})}
-function resetAll(){if(confirm('Reset all progress?')){S={name:S.name,role:S.role,done:{},qa:{},vid:{},proj:{}};ZP={};RLP={};save();wrj(ZKEY,ZP);wrj(RKEY,RLP);render()}}
+function resetAll(){if(confirm('Reset all progress?')){S={name:S.name,role:S.role,owner:S.owner,done:{},qa:{},vid:{},proj:{}};ZP={};RLP={};save();wrj(ZKEY,ZP);wrj(RKEY,RLP);render();cResetProgress()}}
 function sim(){const L=IQ.map((q,i)=>i).filter(i=>(ui.rf==='all'||IQ[i][1].split(',').includes(ui.rf))&&(ui.tf==='All'||IQ[i][0]===ui.tf));if(L.length){ui.sim=L[Math.floor(Math.random()*L.length)];ui.show.delete(ui.sim);render()}}
 function copyLI(){const r=role(S.role),dn=[...P.filter(p=>S.proj[p[0]]==='done').map(p=>p[1]),...RL.filter(p=>RLP[p.id]==='Completed').map(p=>p.title)],t=`Aspiring ${r[1]} | ${unlocked().slice(0,8).join(', ')||'Python, SQL, ML, AI'}\nBuilding job-ready skills through structured courses, quizzes and projects. Currently ${ready(r)}% ready for ${r[1]} roles.\nProjects: ${dn.join('; ')||'in progress'}.\nOpen to internships and junior roles.`;
  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Copied!')).catch(()=>prompt('Copy:',t)):prompt('Copy:',t)}
 
+/* =====================================================================
+   SUPABASE CLOUD SYNC (optional)
+   1. Paste your Project URL and Publishable (anon) key below.
+   2. Leave them empty and CareerTrack works exactly as before (localStorage only).
+   The key is safe to publish: Row Level Security in the database decides
+   who can read/write what. Never paste the secret / service_role key here.
+   ===================================================================== */
+const SB_URL='https://iztcgwmhrxaqreksbtmm.supabase.co';   // e.g. 'https://abcdefghijkl.supabase.co'
+const SB_KEY='sb_publishable_7Vr7uuESH480rWXlIvdUpA_GSiP5XEN';   // e.g. 'sb_publishable_...'  (older projects: the long 'anon public' key)
+const ZCOURSE='AI Engineer Roadmap - Zafar Iqbal';
+let sb=null;try{if(SB_URL&&SB_KEY&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){console.warn('Supabase init failed',e)}
+let user=null,isAdmin=false;
+const AI={data:null,err:null,loading:false};
+
+const navItems=()=>isAdmin?[...NAV,['admin','Admin Insights','fa-user-shield']]:NAV;
+
+/* local module key  <->  readable names stored in the database */
+function modRef(k){
+ if(k.startsWith('z:')){const z=ZAFAR.find(m=>m.id===k.slice(2));return z?{course_name:ZCOURSE,module_name:z.title}:null}
+ const[cid,i]=k.split(':'),c=C.find(x=>x.id===cid),m=c&&c.m[+i];return m?{course_name:c.n,module_name:m[0]}:null}
+function modKey(course,module){
+ if(course===ZCOURSE){const z=ZAFAR.find(m=>m.title===module);return z?'z:'+z.id:null}
+ const c=C.find(x=>x.n===course);if(!c)return null;const i=c.m.findIndex(m=>m[0]===module);return i<0?null:K(c,i)}
+const localDone=()=>{const o={};Object.keys(S.done).forEach(k=>{if(S.done[k])o[k]=1});Object.keys(ZP).forEach(id=>{if(ZP[id])o['z:'+id]=1});return o};
+const setLocal=(k,v)=>{if(k.startsWith('z:'))ZP[k.slice(2)]=!!v;else S.done[k]=!!v};
+const cloudFail=e=>{console.warn('Supabase:',e);toast('Saved on this device - cloud sync will retry next sign-in')};
+
+/* After sign-in: pull the student's cloud data and merge it with this device.
+   - Cloud rows win for modules that exist in the cloud.
+   - Modules completed on this device but missing in the cloud get uploaded.
+   - If this browser holds a DIFFERENT student's data, it is set aside (not uploaded). */
+async function cloudPull(){
+ const uid=user.id,BK=LS+'_backup_';
+ if(S.owner&&S.owner!==uid){
+  wrj(BK+S.owner,{S,ZP,RLP});                                   // keep the other student's local data safe
+  const b=rdj(BK+uid);
+  if(b.S){S=b.S;ZP=b.ZP||{};RLP=b.RLP||{}}else{S={name:'Your Name',role:S.role,done:{},qa:{},vid:{},proj:{}};ZP={};RLP={}}
+  wrj(RKEY,RLP)}
+ const[pr,mp]=await Promise.all([
+  sb.from('profiles').select('full_name,target_role').eq('user_id',uid).maybeSingle(),
+  sb.from('module_progress').select('course_name,module_name,completed').eq('user_id',uid)]);
+ if(pr.error)throw pr.error;if(mp.error)throw mp.error;
+ const remote={};(mp.data||[]).forEach(r=>{const k=modKey(r.course_name,r.module_name);if(k)remote[k]=r.completed});
+ Object.keys(remote).forEach(k=>setLocal(k,remote[k]));
+ const up=Object.keys(localDone()).filter(k=>!(k in remote)).map(k=>({...modRef(k),user_id:uid,completed:true})).filter(r=>r.course_name);
+ const p=pr.data;
+ if(p){if(p.full_name&&(S.name==='Your Name'||!S.name))S.name=p.full_name;
+  const r=p.target_role&&R.find(x=>x[1]===p.target_role);if(r)S.role=r[0]}
+ S.owner=uid;save();wrj(ZKEY,ZP);
+ if(up.length){const{error}=await sb.from('module_progress').upsert(up,{onConflict:'user_id,course_name,module_name'});if(error)throw error}
+ if(!p||!p.target_role||(!p.full_name&&S.name!=='Your Name'))await cSaveProfile();
+ if(up.length)toast(up.length+' completed module'+(up.length>1?'s':'')+' synced to your account')}
+
+async function cSaveProfile(){if(!sb||!user)return;
+ const row={user_id:user.id,email:user.email,target_role:role(S.role)[1]};if(S.name&&S.name!=='Your Name')row.full_name=S.name;
+ const{error}=await sb.from('profiles').upsert(row,{onConflict:'user_id'});if(error)cloudFail(error)}
+async function cSaveModule(k,v){if(!sb||!user)return;const ref=modRef(k);if(!ref)return;
+ const{error}=await sb.from('module_progress').upsert({...ref,user_id:user.id,completed:!!v},{onConflict:'user_id,course_name,module_name'});if(error)cloudFail(error)}
+async function cSaveQuiz(c,i){if(!sb||!user)return;
+ const{error}=await sb.from('quiz_results').insert({user_id:user.id,quiz_title:c.n+' - '+c.m[i][0],score:score(c,i),total_questions:c.m[i][3].length});if(error)cloudFail(error)}
+async function cResetProgress(){if(!sb||!user)return;
+ const{error}=await sb.from('module_progress').delete().eq('user_id',user.id);if(error)cloudFail(error)}
+function loadInsights(){if(!sb||!isAdmin)return;AI.loading=true;
+ sb.rpc('admin_insights').then(({data,error})=>{AI.loading=false;if(error)AI.err=error.message;else AI.data=data;if(page==='admin')render()})}
+
+/* ---------- account chip in the top bar ---------- */
+function acctHTML(){if(!sb)return'';
+ if(!user)return`<button class="btn sm" onclick="openAuth()" aria-label="Sign in to sync progress"><i class="fas fa-cloud-arrow-up"></i><span class="who" style="margin-left:6px">Sign in</span></button>`;
+ const n=(S.name&&S.name!=='Your Name'?S.name:user.email)||'?';
+ return`<span class="sync-dot" title="Cloud sync on"></span><span class="av" title="${esc(user.email)}">${esc(n[0].toUpperCase())}</span><button class="link-btn" style="font-size:13px" onclick="signOut()" aria-label="Sign out"><i class="fas fa-right-from-bracket"></i><span class="who" style="margin-left:6px">Sign out</span></button>`}
+
+/* ---------- sign-in / sign-up modal ---------- */
+let am={mode:'in',msg:'',err:false,busy:false};
+function openAuth(mode){am={mode:mode||'in',msg:'',err:false,busy:false};drawAuth();setTimeout(()=>{const f=$('authM').querySelector('input');if(f)f.focus()},40)}
+function closeAuth(){$('authM').classList.add('hidden');$('authM').innerHTML=''}
+function drawAuth(){const v=id=>$(id)?$(id).value:'',nm=v('auN')||(S.name!=='Your Name'?S.name:''),em=v('auE'),pw=v('auP'),m=am.mode;
+ const T={in:['Welcome back','Sign in'],up:['Create your account','Create account'],link:['Sign in with a magic link','Email me a link']}[m];
+ const el=$('authM');el.classList.remove('hidden');
+ el.innerHTML=`<div class="ov" onclick="closeAuth()"></div><div class="amodal" role="dialog" aria-modal="true" aria-labelledby="auT">
+ <button class="x" onclick="closeAuth()" aria-label="Close">&times;</button>
+ <h3 id="auT">${T[0]}</h3><p class="mut text-sm" style="margin:0 0 14px">Save your progress to your account and continue on any device. Without an account, everything still saves on this device.</p>
+ <div class="flex flex-wrap gap-2">${[['in','Sign in'],['up','Sign up'],['link','Magic link']].map(x=>`<button type="button" class="chip ${m===x[0]?'on':''}" onclick="am.mode='${x[0]}';am.msg='';drawAuth()">${x[1]}</button>`).join('')}</div>
+ <form onsubmit="authSubmit(event)" novalidate>
+  ${m==='up'?`<label class="lbl" for="auN">Full name</label><input id="auN" autocomplete="name" value="${esc(nm)}" placeholder="e.g. Ayesha Khan">`:''}
+  <label class="lbl" for="auE">Email</label><input id="auE" type="email" autocomplete="email" value="${esc(em)}" placeholder="you@example.com">
+  ${m!=='link'?`<label class="lbl" for="auP">Password</label><input id="auP" type="password" autocomplete="${m==='up'?'new-password':'current-password'}" value="${esc(pw)}" placeholder="${m==='up'?'At least 6 characters':''}">`:''}
+  ${m==='up'?`<p class="mut" style="font-size:12px;margin:12px 0 0">Target role: <b style="color:#fff">${esc(role(S.role)[1])}</b> (you can change it any time from the top bar)</p>`:''}
+  <button class="btn" type="submit" style="width:100%;margin-top:18px" ${am.busy?'disabled':''}>${am.busy?'<i class="fas fa-spinner fa-spin mr-1"></i>Please wait...':T[1]}</button>
+ </form>
+ ${am.msg?`<div class="amsg ${am.err?'err':'ok'}" role="${am.err?'alert':'status'}">${esc(am.msg)}</div>`:''}
+ ${m==='in'?`<p class="mut" style="font-size:12px;margin:14px 0 0">Forgot your password? Use <button class="link-btn" style="padding:0" onclick="am.mode='link';am.msg='';drawAuth()">Magic link</button> to sign in without one.</p>`:''}
+ </div>`}
+const authErr=e=>{const s=(e&&e.message)||String(e);
+ if(/invalid login/i.test(s))return'Wrong email or password.';
+ if(/not confirmed/i.test(s))return'Please confirm your email first - check your inbox (and spam) for the link.';
+ if(/rate limit|too many|seconds/i.test(s))return'Too many attempts. Please wait a minute and try again.';
+ if(/failed to fetch|network/i.test(s))return'Could not reach the server. Check your internet connection.';return s};
+async function authSubmit(e){e.preventDefault();if(am.busy)return;
+ const em=$('auE').value.trim(),pw=$('auP')?$('auP').value:'',nm=$('auN')?$('auN').value.trim():'',m=am.mode;
+ const bad=!/^\S+@\S+\.\S+$/.test(em)?'Please enter a valid email address.':m!=='link'&&pw.length<6?'Password must be at least 6 characters.':m==='up'&&!nm?'Please enter your full name.':'';
+ if(bad){am.err=true;am.msg=bad;drawAuth();return}
+ if(m==='up'){S.name=nm;save()}
+ am.busy=true;am.msg='';drawAuth();
+ const redirect=location.origin+location.pathname,meta={full_name:nm||(S.name!=='Your Name'?S.name:''),target_role:role(S.role)[1]};let r;
+ try{r=m==='up'?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:redirect,data:meta}})
+  :m==='link'?await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:redirect,shouldCreateUser:true,data:meta}})
+  :await sb.auth.signInWithPassword({email:em,password:pw})}catch(err){r={error:err}}
+ am.busy=false;
+ if(r.error){am.err=true;am.msg=authErr(r.error);drawAuth();return}
+ am.err=false;
+ if(m==='link'){am.msg='Link sent to '+em+'. Open it on this device to finish signing in.';drawAuth();return}
+ if(m==='up'&&!r.data.session){
+  am.msg=r.data.user&&r.data.user.identities&&r.data.user.identities.length===0
+   ?'This email may already have an account. Try "Sign in" or "Magic link".'
+   :'Almost done! We sent a confirmation link to '+em+'. Click it, and you will be signed in here.';
+  drawAuth();return}
+ closeAuth();toast('Signed in - syncing your progress')}
+async function signOut(){if(!sb)return;await sb.auth.signOut();toast('Signed out - your progress stays on this device')}
+
+/* ---------- react to sign-in / sign-out (also runs once on page load) ---------- */
+async function onAuth(session){const u=session?session.user:null;
+ if((u&&u.id)===(user&&user.id))return;                   // ignore token refreshes
+ user=u;isAdmin=false;AI.data=null;AI.err=null;
+ if(user){
+  try{await cloudPull()}catch(e){cloudFail(e)}
+  try{const{data}=await sb.rpc('is_admin');isAdmin=data===true}catch(e){}
+ }
+ if(!isAdmin&&page==='admin'){page='dash';if(location.hash==='#admin')history.replaceState(null,'','#dash')}
+ ui.fresh=true;render()}
+if(sb)sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onAuth(session),0)});   // setTimeout: never await Supabase inside this callback
+
 /* ---------- wiring ---------- */
 $('roleSel').onchange=e=>setRole(e.target.value);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&dr)closeDr()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('authM').classList.contains('hidden'))closeAuth();else if(dr)closeDr()});
 addEventListener('hashchange',()=>{const p=hashPage();if(p!==page){page=p;ui.fresh=true;dr=null;render()}});
 
 /* click sparkles (kept from the previous version, now positioned + styled) */
